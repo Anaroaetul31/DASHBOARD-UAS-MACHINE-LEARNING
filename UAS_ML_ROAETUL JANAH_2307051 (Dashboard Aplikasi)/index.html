@@ -1,0 +1,675 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dashboard Prediksi Gaya Hidup Mahasiswa | ML UTS</title>
+  <meta name="description"
+    content="Dashboard Machine Learning untuk memprediksi tingkat stres mahasiswa berdasarkan data gaya hidup menggunakan algoritma Random Forest." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="style.css" />
+</head>
+
+<body>
+
+  <!-- ========== SIDEBAR ========== -->
+  <aside class="sidebar" id="sidebar">
+    <div class="sidebar-brand">
+      <div class="brand-icon"><i data-lucide="brain"></i></div>
+      <div class="brand-text">
+        <span class="brand-name">StudentML</span>
+        <span class="brand-sub">Prediksi Gaya Hidup</span>
+      </div>
+    </div>
+
+    <nav class="sidebar-nav">
+      <a href="#section-input" class="nav-item active" id="nav-input" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="file-pen-line"></i></span>
+        <span class="nav-label">Input Data</span>
+      </a>
+      <a href="#section-prediksi" class="nav-item" id="nav-prediksi" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="sparkles"></i></span>
+        <span class="nav-label">Prediksi</span>
+      </a>
+      <a href="#section-dataset" class="nav-item" id="nav-dataset" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="table-2"></i></span>
+        <span class="nav-label">Dataset</span>
+      </a>
+      <a href="#section-visualisasi" class="nav-item" id="nav-visualisasi" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="bar-chart-2"></i></span>
+        <span class="nav-label">Visualisasi</span>
+      </a>
+      <a href="#section-info" class="nav-item" id="nav-info" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="info"></i></span>
+        <span class="nav-label">Info Model</span>
+      </a>
+      <a href="#section-implementasi" class="nav-item" id="nav-implementasi" onclick="setActive(this)">
+        <span class="nav-icon"><i data-lucide="code-2"></i></span>
+        <span class="nav-label">Implementasi</span>
+      </a>
+    </nav>
+
+    <div class="sidebar-footer">
+      <div class="sidebar-author">
+        <div class="author-avatar">RJ</div>
+        <div class="author-info">
+          <span class="author-name">Roaetul Janah</span>
+          <span class="author-role">UTS Machine Learning</span>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- ========== MAIN CONTENT ========== -->
+  <main class="main-content">
+
+    <!-- TOPBAR -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <h1 class="page-title">Dashboard Prediksi Stress Level Mahasiswa</h1>
+        <p class="page-subtitle">Algoritma: Random Forest &nbsp;|&nbsp; Dataset: 2.001 Data Mahasiswa</p>
+      </div>
+      <div class="topbar-right">
+        <div class="status-badge">
+          <span class="status-dot"></span>
+          Model Aktif
+        </div>
+      </div>
+    </header>
+
+    <!-- STATS ROW -->
+    <div class="stats-row">
+      <div class="stat-card" style="--accent: #6366f1;">
+        <div class="stat-icon" style="color:#6366f1"><i data-lucide="database"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" id="stat-total">2.001</span>
+          <span class="stat-label">Total Data</span>
+        </div>
+      </div>
+      <div class="stat-card" style="--accent: #f59e0b;">
+        <div class="stat-icon" style="color:#f59e0b"><i data-lucide="trending-up"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" id="stat-high">–</span>
+          <span class="stat-label">Stress Tinggi</span>
+        </div>
+      </div>
+      <div class="stat-card" style="--accent: #10b981;">
+        <div class="stat-icon" style="color:#10b981"><i data-lucide="heart"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" id="stat-low">–</span>
+          <span class="stat-label">Stress Rendah</span>
+        </div>
+      </div>
+      <div class="stat-card" style="--accent: #8b5cf6;">
+        <div class="stat-icon" style="color:#8b5cf6"><i data-lucide="target"></i></div>
+        <div class="stat-info">
+          <span class="stat-value" id="stat-accuracy">–</span>
+          <span class="stat-label">Akurasi Model</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ======== SECTION 1: INPUT DATA ======== -->
+    <section class="card section-card" id="section-input">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">01</span>
+          <div>
+            <h2 class="card-title">Input Data Mahasiswa</h2>
+            <p class="card-desc">Masukkan data gaya hidup mahasiswa untuk mendapatkan prediksi tingkat stres</p>
+          </div>
+        </div>
+      </div>
+
+      <form class="input-form" id="inputForm" onsubmit="runPrediction(event)">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="jam_belajar"><i data-lucide="clock" class="label-icon"></i> Jam Belajar / Hari</label>
+            <div class="input-wrap">
+              <input type="number" id="jam_belajar" name="jam_belajar" min="0" max="24" step="0.1"
+                placeholder="contoh: 6.5" required />
+              <span class="input-unit">jam</span>
+            </div>
+            <p class="input-hint">Rata-rata waktu belajar per hari (0–24 jam)</p>
+          </div>
+
+          <div class="form-group">
+            <label for="jam_ekstra"><i data-lucide="medal" class="label-icon"></i> Jam Ekstrakulikuler / Hari</label>
+            <div class="input-wrap">
+              <input type="number" id="jam_ekstra" name="jam_ekstra" min="0" max="24" step="0.1"
+                placeholder="contoh: 2.0" required />
+              <span class="input-unit">jam</span>
+            </div>
+            <p class="input-hint">Waktu kegiatan ekstrakurikuler per hari</p>
+          </div>
+
+          <div class="form-group">
+            <label for="jam_tidur"><i data-lucide="moon" class="label-icon"></i> Jam Tidur / Hari</label>
+            <div class="input-wrap">
+              <input type="number" id="jam_tidur" name="jam_tidur" min="0" max="24" step="0.1" placeholder="contoh: 7.5"
+                required />
+              <span class="input-unit">jam</span>
+            </div>
+            <p class="input-hint">Durasi tidur rata-rata per hari</p>
+          </div>
+
+          <div class="form-group">
+            <label for="bersosialisasi"><i data-lucide="users" class="label-icon"></i> Jam Bersosialisasi / Hari</label>
+            <div class="input-wrap">
+              <input type="number" id="bersosialisasi" name="bersosialisasi" min="0" max="24" step="0.1"
+                placeholder="contoh: 3.0" required />
+              <span class="input-unit">jam</span>
+            </div>
+            <p class="input-hint">Waktu bersosialisasi per hari</p>
+          </div>
+
+          <div class="form-group">
+            <label for="aktifitas_fisik"><i data-lucide="dumbbell" class="label-icon"></i> Aktifitas Fisik /
+              Hari</label>
+            <div class="input-wrap">
+              <input type="number" id="aktifitas_fisik" name="aktifitas_fisik" min="0" max="24" step="0.1"
+                placeholder="contoh: 4.0" required />
+              <span class="input-unit">jam</span>
+            </div>
+            <p class="input-hint">Durasi olahraga / aktivitas fisik per hari</p>
+          </div>
+
+          <div class="form-group">
+            <label for="ipk"><i data-lucide="graduation-cap" class="label-icon"></i> IPK</label>
+            <div class="input-wrap">
+              <input type="number" id="ipk" name="ipk" min="0" max="4" step="0.01" placeholder="contoh: 3.25"
+                required />
+              <span class="input-unit">/ 4.0</span>
+            </div>
+            <p class="input-hint">Indeks Prestasi Kumulatif (0.00–4.00)</p>
+          </div>
+        </div>
+
+        <div class="form-actions">
+          <button type="button" class="btn btn-secondary" onclick="fillContoh()">
+            <i data-lucide="shuffle"></i> Isi Contoh Data
+          </button>
+          <button type="button" class="btn btn-ghost" onclick="resetForm()">
+            <i data-lucide="rotate-ccw"></i> Reset
+          </button>
+          <button type="submit" class="btn btn-primary" id="predictBtn">
+            <span class="btn-text"><i data-lucide="zap"></i> Prediksi Sekarang</span>
+            <span class="btn-loader" id="btnLoader" style="display:none;"><i data-lucide="loader-2"
+                class="spin-icon"></i></span>
+          </button>
+        </div>
+      </form>
+    </section>
+
+    <!-- ======== SECTION 2: PREDIKSI ======== -->
+    <section class="card section-card" id="section-prediksi">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">02</span>
+          <div>
+            <h2 class="card-title">Hasil Prediksi Model</h2>
+            <p class="card-desc">Output prediksi tingkat stres berdasarkan data yang diinputkan</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="prediksi-placeholder" id="prediksiPlaceholder">
+        <div class="placeholder-icon"><i data-lucide="sparkles"></i></div>
+        <p>Masukkan data pada form di atas untuk melihat hasil prediksi</p>
+      </div>
+
+      <div class="prediksi-result" id="prediksiResult" style="display:none;">
+        <div class="result-main">
+          <div class="result-badge-wrap">
+            <div class="result-badge" id="resultBadge">
+              <span class="result-icon" id="resultEmoji"></span>
+              <span class="result-label" id="resultLabel">Moderate</span>
+            </div>
+            <div class="result-desc" id="resultDesc">Tingkat stres sedang</div>
+          </div>
+
+          <div class="result-confidence">
+            <h4>Kepercayaan Prediksi</h4>
+            <div class="confidence-bars" id="confidenceBars">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+        </div>
+
+        <div class="result-details">
+          <h4>Data yang Diinputkan</h4>
+          <table class="detail-table" id="detailTable">
+            <tbody></tbody>
+          </table>
+        </div>
+
+        <div class="result-recommendation" id="resultRec">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SECTION 3: DATASET ======== -->
+    <section class="card section-card" id="section-dataset">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">03</span>
+          <div>
+            <h2 class="card-title">Tampilan Dataset</h2>
+            <p class="card-desc">Menampilkan sebagian data dari dataset student_lifestyle_dataset.csv</p>
+          </div>
+        </div>
+        <div class="card-actions">
+          <div class="search-wrap">
+            <input type="text" id="searchInput" placeholder="🔍 Cari data..." oninput="filterTable()" />
+          </div>
+          <select id="filterStress" onchange="filterTable()">
+            <option value="">Semua Stress Level</option>
+            <option value="High">High</option>
+            <option value="Moderate">Moderate</option>
+            <option value="Low">Low</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="table-meta">
+        <span id="tableInfo">Menampilkan 50 dari 2.001 data</span>
+        <div class="pagination-wrap">
+          <button class="btn-page" onclick="changePage(-1)" id="prevBtn">‹ Prev</button>
+          <span id="pageInfo">Halaman 1 / 1</span>
+          <button class="btn-page" onclick="changePage(1)" id="nextBtn">Next ›</button>
+        </div>
+      </div>
+
+      <div class="table-container">
+        <table class="data-table" id="dataTable">
+          <thead>
+            <tr>
+              <th>No</th>
+              <th onclick="sortTable('ID Mahasiswa')">ID ↕</th>
+              <th onclick="sortTable('Jam_Belajar')">Jam Belajar ↕</th>
+              <th onclick="sortTable('Jam_Ekstrakulikuler')">Jam Ekstra ↕</th>
+              <th onclick="sortTable('Jam_Tidur')">Jam Tidur ↕</th>
+              <th onclick="sortTable('Bersosialisasi')">Sosialisasi ↕</th>
+              <th onclick="sortTable('Aktifitas_Fisik')">Fisik ↕</th>
+              <th onclick="sortTable('IPK')">IPK ↕</th>
+              <th onclick="sortTable('Stress_Level')">Stress Level ↕</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody">
+            <tr>
+              <td colspan="9" class="loading-row">⏳ Memuat data...</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- ======== SECTION 4: VISUALISASI ======== -->
+    <section class="card section-card" id="section-visualisasi">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">04</span>
+          <div>
+            <h2 class="card-title">Visualisasi Data</h2>
+            <p class="card-desc">Grafik dan chart untuk memahami distribusi dan pola dalam dataset</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="charts-grid">
+        <!-- Chart 1: Pie Stress Level -->
+        <div class="chart-card">
+          <h3 class="chart-title">Distribusi Stress Level</h3>
+          <p class="chart-desc">Proporsi tingkat stres pada dataset</p>
+          <div class="chart-wrap">
+            <canvas id="pieChart"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 2: Bar Rata-rata IPK per Stress Level -->
+        <div class="chart-card">
+          <h3 class="chart-title">Rata-rata IPK per Stress Level</h3>
+          <p class="chart-desc">Perbandingan IPK berdasarkan tingkat stres</p>
+          <div class="chart-wrap">
+            <canvas id="barIPK"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 3: Bar Rata-rata Jam Belajar per Stress Level -->
+        <div class="chart-card">
+          <h3 class="chart-title">Rata-rata Jam Belajar</h3>
+          <p class="chart-desc">Rata-rata jam belajar berdasarkan stress level</p>
+          <div class="chart-wrap">
+            <canvas id="barBelajar"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 4: Line Chart - Jam Tidur -->
+        <div class="chart-card">
+          <h3 class="chart-title">Distribusi Jam Tidur</h3>
+          <p class="chart-desc">Histogram jam tidur mahasiswa</p>
+          <div class="chart-wrap">
+            <canvas id="histTidur"></canvas>
+          </div>
+        </div>
+
+        <!-- Chart 5: Stacked Bar - Semua fitur per stress level -->
+        <div class="chart-card chart-card-wide">
+          <h3 class="chart-title">Perbandingan Rata-rata Semua Fitur per Stress Level</h3>
+          <p class="chart-desc">Grouped bar chart semua variabel berdasarkan tingkat stres</p>
+          <div class="chart-wrap chart-wrap-wide">
+            <canvas id="groupedBar"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ======== SECTION 5: INFO MODEL ======== -->
+    <section class="card section-card" id="section-info">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">05</span>
+          <div>
+            <h2 class="card-title">Informasi Model Machine Learning</h2>
+            <p class="card-desc">Detail algoritma, preprocessing, dan performa model yang digunakan</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="info-grid">
+        <div class="info-block">
+          <h4><i data-lucide="cpu" class="info-icon"></i> Algoritma</h4>
+          <ul>
+            <li><strong>Model:</strong> Random Forest Classifier</li>
+            <li><strong>Jumlah Pohon:</strong> 15 trees (bootstrap)</li>
+            <li><strong>Max Depth:</strong> 6 (per pohon)</li>
+            <li><strong>Feature Split:</strong> √n fitur (Gini Impurity)</li>
+          </ul>
+        </div>
+        <div class="info-block">
+          <h4><i data-lucide="database" class="info-icon"></i> Dataset</h4>
+          <ul>
+            <li><strong>Total Data:</strong> 2.001 baris</li>
+            <li><strong>Fitur Input:</strong> 6 kolom</li>
+            <li><strong>Target:</strong> Stress_Level (3 kelas)</li>
+            <li><strong>Sumber:</strong> student_lifestyle_dataset.csv</li>
+          </ul>
+        </div>
+        <div class="info-block">
+          <h4><i data-lucide="settings-2" class="info-icon"></i> Preprocessing</h4>
+          <ul>
+            <li>Normalisasi: Min-Max Scaling</li>
+            <li>Split: 80% Train / 20% Test</li>
+            <li>Stratified Sampling</li>
+            <li>Tidak ada missing values</li>
+          </ul>
+        </div>
+        <div class="info-block">
+          <h4><i data-lucide="bar-chart-3" class="info-icon"></i> Performa Model</h4>
+          <div class="perf-table">
+            <div class="perf-row header-row">
+              <span>Kelas</span><span>Precision</span><span>Recall</span><span>F1</span>
+            </div>
+            <div class="perf-row">
+              <span class="badge-high">High</span><span id="p-high">–</span><span id="r-high">–</span><span
+                id="f-high">–</span>
+            </div>
+            <div class="perf-row">
+              <span class="badge-moderate">Moderate</span><span id="p-mod">–</span><span id="r-mod">–</span><span
+                id="f-mod">–</span>
+            </div>
+            <div class="perf-row">
+              <span class="badge-low">Low</span><span id="p-low">–</span><span id="r-low">–</span><span
+                id="f-low">–</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="confusion-wrap">
+        <h4><i data-lucide="grid-2x2" class="info-icon"></i> Confusion Matrix (Estimasi)</h4>
+        <div class="confusion-matrix" id="confusionMatrix">
+          <!-- rendered by JS -->
+        </div>
+      </div>
+    </section>
+
+
+    <!-- ======== SECTION 6: IMPLEMENTASI APLIKASI ======== -->
+    <section class="card section-card" id="section-implementasi">
+      <div class="card-header">
+        <div class="card-title-wrap">
+          <span class="section-number">06</span>
+          <div>
+            <h2 class="card-title">Implementasi Aplikasi</h2>
+            <p class="card-desc">Dokumentasi teknis, teknologi yang digunakan, dan alur kerja sistem dashboard</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- OVERVIEW -->
+      <div class="impl-overview">
+        <div class="impl-overview-text">
+          <h3 class="impl-sub-title">Gambaran Umum</h3>
+          <p class="impl-desc">
+            Dashboard ini merupakan aplikasi web berbasis <strong>Vanilla JavaScript</strong> yang mengimplementasikan
+            algoritma <strong>Random Forest</strong> secara langsung di sisi klien (<em>client-side</em>)
+            tanpa memerlukan server backend. Data dibaca dari file <code>student_lifestyle_dataset.csv</code>,
+            diproses dalam memori browser, kemudian divisualisasikan dan digunakan untuk prediksi secara real-time.
+          </p>
+          <p class="impl-desc" style="margin-top: 10px;">
+            Proyek ini dibuat untuk memenuhi tugas <strong>UAS Mata Kuliah Machine Learning</strong> Semester 6,
+            Program Studi Informatika, dan mendemonstrasikan pemahaman tentang klasifikasi multikelas
+            menggunakan pendekatan ensemble learning berbasis pohon keputusan (Decision Tree).
+          </p>
+        </div>
+        <div class="impl-overview-badge">
+          <div class="impl-project-card">
+            <div class="ipc-item"><i data-lucide="user" class="ipc-icon"></i><span class="ipc-label">Nama</span><span
+                class="ipc-value">Roaetul Janah</span></div>
+            <div class="ipc-item"><i data-lucide="book-open" class="ipc-icon"></i><span class="ipc-label">Mata
+                Kuliah</span><span class="ipc-value">Machine Learning</span></div>
+            <div class="ipc-item"><i data-lucide="calendar" class="ipc-icon"></i><span
+                class="ipc-label">Semester</span><span class="ipc-value">6 / 2024</span></div>
+            <div class="ipc-item"><i data-lucide="layers" class="ipc-icon"></i><span
+                class="ipc-label">Algoritma</span><span class="ipc-value">Random Forest (15 Trees)</span></div>
+            <div class="ipc-item"><i data-lucide="database" class="ipc-icon"></i><span
+                class="ipc-label">Dataset</span><span class="ipc-value">2.001 baris × 7 kolom</span></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- TECH STACK -->
+      <h3 class="impl-sub-title" style="margin: 28px 0 16px;">Teknologi yang Digunakan</h3>
+      <div class="tech-grid">
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(227,76,38,0.15); color:#e34c26;"><i
+              data-lucide="file-code-2"></i></div>
+          <div class="tech-info">
+            <span class="tech-name">HTML5</span>
+            <span class="tech-desc">Struktur halaman & semantic markup</span>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(21,114,182,0.15); color:#1572b6;"><i data-lucide="palette"></i>
+          </div>
+          <div class="tech-info">
+            <span class="tech-name">CSS3 Vanilla</span>
+            <span class="tech-desc">Styling, animasi, & dark mode UI</span>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(240,219,79,0.15); color:#f0db4f;"><i data-lucide="braces"></i>
+          </div>
+          <div class="tech-info">
+            <span class="tech-name">JavaScript ES6+</span>
+            <span class="tech-desc">Logika Random Forest, parsing CSV, & interaktivitas</span>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(255,99,132,0.15); color:#ff6384;"><i
+              data-lucide="bar-chart-3"></i></div>
+          <div class="tech-info">
+            <span class="tech-name">Chart.js v4.4</span>
+            <span class="tech-desc">Visualisasi data: pie, bar, histogram</span>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(99,102,241,0.15); color:#6366f1;"><i data-lucide="shapes"></i>
+          </div>
+          <div class="tech-info">
+            <span class="tech-name">Lucide Icons</span>
+            <span class="tech-desc">Library ikon SVG open-source</span>
+          </div>
+        </div>
+        <div class="tech-card">
+          <div class="tech-icon" style="background: rgba(16,185,129,0.15); color:#10b981;"><i data-lucide="type"></i>
+          </div>
+          <div class="tech-info">
+            <span class="tech-name">Google Fonts</span>
+            <span class="tech-desc">Inter & Space Grotesk typography</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- ALUR KERJA -->
+      <h3 class="impl-sub-title" style="margin: 28px 0 16px;">Alur Kerja Sistem</h3>
+      <div class="flow-steps">
+        <div class="flow-step">
+          <div class="flow-num">1</div>
+          <div class="flow-content">
+            <div class="flow-title"><i data-lucide="file-spreadsheet" class="flow-icon"></i>Load Dataset CSV</div>
+            <p class="flow-desc">Browser membaca file <code>student_lifestyle_dataset.csv</code> menggunakan Fetch API,
+              lalu mem-parsing baris demi baris dan menyimpan 2.001 baris data ke dalam array JavaScript (in-memory).
+            </p>
+          </div>
+        </div>
+        <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+        <div class="flow-step">
+          <div class="flow-num">2</div>
+          <div class="flow-content">
+            <div class="flow-title"><i data-lucide="sliders-horizontal" class="flow-icon"></i>Preprocessing Data</div>
+            <p class="flow-desc">Setiap fitur numerik dinormalisasi menggunakan <strong>Min-Max Scaling</strong> secara
+              dinamis berdasarkan nilai minimum dan maksimum dari seluruh dataset. Proses ini dilakukan saat prediksi
+              dipanggil.</p>
+          </div>
+        </div>
+        <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+        <div class="flow-step">
+          <div class="flow-num">3</div>
+          <div class="flow-content">
+            <div class="flow-title"><i data-lucide="git-branch" class="flow-icon"></i>Algoritma Random Forest (15 Trees,
+              Depth=6)</div>
+            <p class="flow-desc">Input pengguna dinormalisasi lalu diproses oleh <strong>15 decision tree</strong> yang
+              masing-masing dilatih pada bootstrap sample (300 baris). Setiap pohon memilih split terbaik berdasarkan
+              <strong>Gini Impurity</strong> dengan subset fitur acak (√n). Hasil voting mayoritas dari semua pohon
+              menentukan prediksi akhir.</p>
+          </div>
+        </div>
+        <div class="flow-arrow"><i data-lucide="arrow-down"></i></div>
+        <div class="flow-step">
+          <div class="flow-num">4</div>
+          <div class="flow-content">
+            <div class="flow-title"><i data-lucide="monitor-check" class="flow-icon"></i>Tampilan Hasil & Rekomendasi
+            </div>
+            <p class="flow-desc">Hasil prediksi ditampilkan dengan badge berwarna sesuai kelas (<span
+                style="color:#ef4444">High</span> / <span style="color:#f59e0b">Moderate</span> / <span
+                style="color:#10b981">Low</span>), confidence bar, tabel input, dan rekomendasi personal berdasarkan
+              kelas prediksi.</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- FITUR APLIKASI -->
+      <h3 class="impl-sub-title" style="margin: 28px 0 16px;">Fitur Aplikasi</h3>
+      <div class="feature-grid">
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#6366f1;"><i data-lucide="file-pen-line"></i></div>
+          <div>
+            <div class="feature-title">Input Data Interaktif</div>
+            <div class="feature-desc">Form input 6 variabel gaya hidup dengan validasi, tombol isi contoh data otomatis,
+              dan reset form.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#8b5cf6;"><i data-lucide="sparkles"></i></div>
+          <div>
+            <div class="feature-title">Prediksi Real-Time (Random Forest)</div>
+            <div class="feature-desc">Klasifikasi stress level dilakukan langsung di browser tanpa koneksi server
+              menggunakan Random Forest dengan 15 pohon keputusan dan Gini Impurity splitting.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#f59e0b;"><i data-lucide="table-2"></i></div>
+          <div>
+            <div class="feature-title">Tabel Dataset Interaktif</div>
+            <div class="feature-desc">Menampilkan 2.001 data dengan fitur pencarian teks, filter stress level, sortasi
+              kolom, dan pagination.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#10b981;"><i data-lucide="bar-chart-2"></i></div>
+          <div>
+            <div class="feature-title">Visualisasi Data (5 Chart)</div>
+            <div class="feature-desc">Pie chart distribusi, bar chart rata-rata IPK & jam belajar, histogram jam tidur,
+              dan grouped bar chart perbandingan semua fitur.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#ef4444;"><i data-lucide="target"></i></div>
+          <div>
+            <div class="feature-title">Evaluasi Model</div>
+            <div class="feature-desc">Menampilkan precision, recall, F1-score per kelas serta confusion matrix estimasi
+              performa model Random Forest.</div>
+          </div>
+        </div>
+        <div class="feature-item">
+          <div class="feature-icon" style="color:#06b6d4;"><i data-lucide="lightbulb"></i></div>
+          <div>
+            <div class="feature-title">Rekomendasi Personal</div>
+            <div class="feature-desc">Setiap hasil prediksi dilengkapi saran konkret berdasarkan tingkat stres yang
+              terdeteksi untuk membantu mahasiswa.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- STRUKTUR FILE -->
+      <h3 class="impl-sub-title" style="margin: 28px 0 16px;">Struktur File Proyek</h3>
+      <div class="file-structure">
+        <div class="fs-root"><i data-lucide="folder-open" class="fs-folder-icon"></i> Dashboard/</div>
+        <div class="fs-children">
+          <div class="fs-item"><i data-lucide="file-code" class="fs-file-icon html-icon"></i> <span
+              class="fs-name">index.html</span> <span class="fs-note">— Struktur halaman, layout sidebar & semua section
+              konten</span></div>
+          <div class="fs-item"><i data-lucide="file-code" class="fs-file-icon css-icon"></i> <span
+              class="fs-name">style.css</span> <span class="fs-note">— Seluruh styling: dark mode, komponen, animasi,
+              responsif</span></div>
+          <div class="fs-item"><i data-lucide="file-code" class="fs-file-icon js-icon"></i> <span
+              class="fs-name">app.js</span> <span class="fs-note">— Logika utama: CSV parser, Random Forest engine,
+              chart renderer, tabel</span></div>
+          <div class="fs-item"><i data-lucide="file-spreadsheet" class="fs-file-icon csv-icon"></i> <span
+              class="fs-name">student_lifestyle_dataset.csv</span> <span class="fs-note">— Dataset 2.001 mahasiswa
+              dengan 7 kolom fitur</span></div>
+        </div>
+      </div>
+
+    </section>
+
+    <footer class="dashboard-footer">
+      <p>© 2024 Roaetul Janah &nbsp;|&nbsp; UAS Machine Learning &nbsp;|&nbsp; Semester 6</p>
+    </footer>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+
+</html>
